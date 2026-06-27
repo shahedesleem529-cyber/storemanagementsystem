@@ -158,6 +158,16 @@
                         @yield('content')
                     </div>
                 </div>
+                     <!-- Footer -->
+<footer class="bg-white shadow-lg mt-8 border-t">
+    <div class="max-w-7xl mx-auto px-4 py-3">
+        <div class="text-center text-gray-500 text-sm">
+            © {{ date('Y') }} نظام إدارة المخزون - جميع الحقوق محفوظة
+        </div>
+    </div>
+</footer>
+
+                </div>
             </div>
         </div>
     </div>

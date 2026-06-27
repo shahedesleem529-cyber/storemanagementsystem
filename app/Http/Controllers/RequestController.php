@@ -13,6 +13,7 @@ class RequestController extends Controller
     {
         $this->middleware('auth');
     }
+
     // عرض جميع الطلبات
     public function index()
     {
@@ -51,21 +52,24 @@ class RequestController extends Controller
             ->with('success', 'تم إرسال الطلب بنجاح');
     }
 
+    // ✅ عرض تفاصيل طلب معين (أضف هذه الدالة)
+    public function show($id)
+    {
+        $request = Request::with(['item', 'user'])->findOrFail($id);
+        return view('requests.show', compact('request'));
+    }
+
     // الموافقة على طلب
     public function approve($id)
     {
         $request = Request::findOrFail($id);
         $item = Item::find($request->ItemID);
         
-        // التحقق من توفر الكمية
         if ($item->Quantity < $request->RequestedQuantity) {
             return back()->with('error', 'الكمية المطلوبة غير متوفرة في المخزن');
         }
         
-        // تحديث حالة الطلب
         $request->update(['Status' => 'Approved']);
-        
-        // خصم الكمية من المخزن
         $item->Quantity -= $request->RequestedQuantity;
         $item->save();
         
@@ -81,12 +85,5 @@ class RequestController extends Controller
         
         return redirect()->route('requests.index')
             ->with('success', 'تم رفض الطلب');
-    }
-
-    // عرض طلب معين
-    public function show($id)
-    {
-        $request = Request::with(['item', 'user'])->findOrFail($id);
-        return view('requests.show', compact('request'));
     }
 }

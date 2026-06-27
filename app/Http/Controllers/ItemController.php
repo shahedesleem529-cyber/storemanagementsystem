@@ -9,46 +9,48 @@ use Illuminate\Http\Request;
 
 class ItemController extends Controller
 {
-public function __construct()
+    public function __construct()
     {
         $this->middleware('auth');
     }
 
-public function index(Request $request)
-{
-    $query = Item::with(['supplier', 'store']);
-    
-    // بحث بالاسم
-    if ($request->has('search') && $request->search) {
-        $query->where('ItemName', 'like', '%' . $request->search . '%');
+    // عرض جميع المواد مع البحث والتصفية
+    public function index(Request $request)
+    {
+        $query = Item::with(['supplier', 'store']);
+        
+        // بحث بالاسم
+        if ($request->has('search') && $request->search) {
+            $query->where('ItemName', 'like', '%' . $request->search . '%');
+        }
+        
+        // تصفية حسب المخزن
+        if ($request->has('store_id') && $request->store_id) {
+            $query->where('StoreID', $request->store_id);
+        }
+        
+        // تصفية حسب المورد
+        if ($request->has('supplier_id') && $request->supplier_id) {
+            $query->where('SupplierID', $request->supplier_id);
+        }
+        
+        // تصفية حسب الكمية المنخفضة
+        if ($request->has('low_stock') && $request->low_stock) {
+            $query->where('Quantity', '<', 10);
+        }
+        
+        // ترتيب
+        $sort = $request->get('sort', 'ItemID');
+        $direction = $request->get('direction', 'asc');
+        $query->orderBy($sort, $direction);
+        
+        $items = $query->paginate(15);
+        $stores = Store::all();
+        $suppliers = Supplier::all();
+        
+        return view('items.index', compact('items', 'stores', 'suppliers'));
     }
-    
-    // تصفية حسب المخزن
-    if ($request->has('store_id') && $request->store_id) {
-        $query->where('StoreID', $request->store_id);
-    }
-    
-    // تصفية حسب المورد
-    if ($request->has('supplier_id') && $request->supplier_id) {
-        $query->where('SupplierID', $request->supplier_id);
-    }
-    
-    // تصفية حسب الكمية المنخفضة
-    if ($request->has('low_stock') && $request->low_stock) {
-        $query->where('Quantity', '<', 10);
-    }
-    
-    // ترتيب
-    $sort = $request->get('sort', 'ItemID');
-    $direction = $request->get('direction', 'asc');
-    $query->orderBy($sort, $direction);
-    
-    $items = $query->paginate(15);
-    $stores = Store::all();
-    $suppliers = Supplier::all();
-    
-    return view('items.index', compact('items', 'stores', 'suppliers'));
-}
+
     // عرض صفحة إضافة مادة جديدة
     public function create()
     {
@@ -113,9 +115,26 @@ public function index(Request $request)
             ->with('success', 'تم حذف المادة بنجاح');
     }
 
+    // عرض تفاصيل مادة
     public function show($id)
-{
-    $request = Request::with(['item', 'user'])->findOrFail($id);
-    return view('requests.show', compact('request'));
-}
+    {
+        $item = Item::with(['supplier', 'store'])->findOrFail($id);
+        return view('items.show', compact('item'));
+    }
+
+    // البحث المتقدم (إضافة جديدة)
+    public function search(Request $request)
+    {
+        $query = Item::with(['supplier', 'store']);
+        
+        if ($request->has('q') && $request->q) {
+            $query->where('ItemName', 'like', '%' . $request->q . '%');
+        }
+        
+        $items = $query->paginate(15);
+        $stores = Store::all();
+        $suppliers = Supplier::all();
+        
+        return view('items.index', compact('items', 'stores', 'suppliers'));
+    }
 }

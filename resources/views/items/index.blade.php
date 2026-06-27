@@ -110,8 +110,7 @@
                                     <form action="{{ route('items.destroy', $item->ItemID) }}" 
                                           method="POST" 
                                           class="inline" 
-                                          onsubmit="return confirm('هل أنت متأكد من حذف هذه المادة؟')">
-                                        @csrf
+onsubmit="return confirm('⚠️ هل أنت متأكد من حذف هذه المادة؟ لا يمكن التراجع عن هذا الإجراء.')"                                        @csrf
                                         @method('DELETE')
                                         <button type="submit" class="text-red-600 hover:text-red-800">حذف</button>
                                     </form>
