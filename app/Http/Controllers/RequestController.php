@@ -9,6 +9,10 @@ use Illuminate\Http\Request as HttpRequest;
 
 class RequestController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('auth');
+    }
     // عرض جميع الطلبات
     public function index()
     {

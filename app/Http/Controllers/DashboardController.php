@@ -9,9 +9,16 @@ use App\Models\Supplier;
 use App\Models\Store;
 use App\Models\User;
 use Illuminate\Http\Request as HttpRequest;
+use Illuminate\Support\Facades\Auth; // 👈 أضف هذا السطر
 
 class DashboardController extends Controller
 {
+    // 👇 أضف هذه الدالة (__construct) لحماية الـ Dashboard
+    public function __construct()
+    {
+        $this->middleware('auth');
+    }
+
     public function index()
     {
         // إحصائيات المواد

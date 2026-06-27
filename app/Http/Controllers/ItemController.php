@@ -9,6 +9,11 @@ use Illuminate\Http\Request;
 
 class ItemController extends Controller
 {
+public function __construct()
+    {
+        $this->middleware('auth');
+    }
+
 public function index(Request $request)
 {
     $query = Item::with(['supplier', 'store']);
@@ -107,4 +112,10 @@ public function index(Request $request)
         return redirect()->route('items.index')
             ->with('success', 'تم حذف المادة بنجاح');
     }
+
+    public function show($id)
+{
+    $request = Request::with(['item', 'user'])->findOrFail($id);
+    return view('requests.show', compact('request'));
+}
 }

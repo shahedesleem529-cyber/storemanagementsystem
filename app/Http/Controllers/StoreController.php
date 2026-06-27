@@ -8,6 +8,11 @@ use Illuminate\Http\Request;
 
 class StoreController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('auth');
+    }
+
     public function index()
     {
         $stores = Store::withCount('items')->get();
@@ -32,6 +37,17 @@ class StoreController extends Controller
         return redirect()->route('stores.index')->with('success', 'تم إضافة المخزن بنجاح');
     }
 
+ public function show($id)
+{
+    $store = Store::findOrFail($id);
+    
+    // جلب المواد المرتبطة بالمخزن
+    $items = Item::where('StoreID', $id)->get();
+    $itemsCount = $items->count();
+    $totalQuantity = $items->sum('Quantity');
+    
+    return view('stores.show', compact('store', 'items', 'itemsCount', 'totalQuantity'));
+}
     public function edit($id)
     {
         $store = Store::findOrFail($id);
@@ -52,20 +68,15 @@ class StoreController extends Controller
         return redirect()->route('stores.index')->with('success', 'تم تحديث المخزن بنجاح');
     }
 
-   public function show($id)
-{
-    $store = Store::findOrFail($id);
-    
-    // جلب المواد المرتبطة بهذا المخزن
-    $items = Item::where('StoreID', $id)->with('supplier')->get();
-    $itemsCount = $items->count();
-    $totalQuantity = $items->sum('Quantity');
-    
-    return view('stores.show', compact('store', 'items', 'itemsCount', 'totalQuantity'));
-}
     public function destroy($id)
     {
         $store = Store::findOrFail($id);
+        
+        if ($store->items()->count() > 0) {
+            return redirect()->route('stores.index')
+                ->with('error', 'لا يمكن حذف المخزن لأنه يحتوي على مواد');
+        }
+        
         $store->delete();
         return redirect()->route('stores.index')->with('success', 'تم حذف المخزن بنجاح');
     }

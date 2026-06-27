@@ -7,7 +7,14 @@
     <div class="p-6">
         <div class="flex justify-between items-center mb-6">
             <h2 class="text-2xl font-bold">قائمة المواد</h2>
-            <a href="{{ route('items.create') }}" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded">+ إضافة مادة جديدة</a>
+            
+            @auth
+                @if(Auth::user()->Role == 'Manager' || Auth::user()->Role == 'Storekeeper')
+                    <a href="{{ route('items.create') }}" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded">
+                        + إضافة مادة جديدة
+                    </a>
+                @endif
+            @endauth
         </div>
 
         <!-- شريط البحث والتصفية -->
@@ -93,12 +100,27 @@
                         <td class="px-4 py-2">{{ $item->supplier->SupplierName ?? '-' }}</td>
                         <td class="px-4 py-2">{{ $item->store->StoreName ?? '-' }}</td>
                         <td class="px-4 py-2">
-                            <a href="{{ route('items.edit', $item->ItemID) }}" class="text-blue-600 hover:text-blue-800 mr-2">تعديل</a>
-                            <form action="{{ route('items.destroy', $item->ItemID) }}" method="POST" class="inline" onsubmit="return confirm('هل أنت متأكد؟')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="text-red-600 hover:text-red-800">حذف</button>
-                            </form>
+                            @auth
+                                @if(Auth::user()->Role == 'Manager' || Auth::user()->Role == 'Storekeeper')
+                                    <a href="{{ route('items.edit', $item->ItemID) }}" 
+                                       class="text-blue-600 hover:text-blue-800 mr-2">تعديل</a>
+                                @endif
+
+                                @if(Auth::user()->Role == 'Manager')
+                                    <form action="{{ route('items.destroy', $item->ItemID) }}" 
+                                          method="POST" 
+                                          class="inline" 
+                                          onsubmit="return confirm('هل أنت متأكد من حذف هذه المادة؟')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="text-red-600 hover:text-red-800">حذف</button>
+                                    </form>
+                                @endif
+                            @endauth
+
+                            @guest
+                                <span class="text-gray-400">غير مسموح</span>
+                            @endguest
                         </td>
                     </tr>
                     @empty
