@@ -8,9 +8,31 @@
         <div class="flex justify-between items-center mb-6">
             <h2 class="text-2xl font-bold">طلبات المواد</h2>
             <a href="{{ route('requests.create') }}" 
-               class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded">
+               class="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded">
                 + طلب جديد
             </a>
+        </div>
+
+        <!-- ===== خيار تغيير عدد العناصر (Pagination) ===== -->
+        <div class="flex justify-between items-center mb-4 flex-wrap">
+            <div class="flex items-center mb-2">
+                <span class="ml-2">عرض</span>
+                <select name="per_page" onchange="window.location.href=this.value" 
+                        class="border rounded px-2 py-1 mx-2">
+                    <option value="{{ request()->fullUrlWithQuery(['per_page' => 10]) }}" 
+                            {{ request('per_page') == 10 ? 'selected' : '' }}>10</option>
+                    <option value="{{ request()->fullUrlWithQuery(['per_page' => 25]) }}" 
+                            {{ request('per_page') == 25 ? 'selected' : '' }}>25</option>
+                    <option value="{{ request()->fullUrlWithQuery(['per_page' => 50]) }}" 
+                            {{ request('per_page') == 50 ? 'selected' : '' }}>50</option>
+                    <option value="{{ request()->fullUrlWithQuery(['per_page' => 100]) }}" 
+                            {{ request('per_page') == 100 ? 'selected' : '' }}>100</option>
+                </select>
+                <span>عنصر في الصفحة</span>
+            </div>
+            <div>
+                {{ $requests->appends(request()->query())->links() }}
+            </div>
         </div>
 
         <div class="overflow-x-auto">
@@ -71,6 +93,11 @@
                     @endforelse
                 </tbody>
             </table>
+        </div>
+
+        <!-- ===== روابط Pagination في الأسفل ===== -->
+        <div class="mt-4">
+            {{ $requests->appends(request()->query())->links() }}
         </div>
     </div>
 </div>

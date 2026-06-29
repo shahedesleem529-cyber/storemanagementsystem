@@ -13,14 +13,17 @@ class TransactionController extends Controller
     {
         $this->middleware('auth');
     }
-    // عرض جميع الحركات
-    public function index()
+
+    public function index(Request $request)
     {
-        $transactions = Transaction::with(['item', 'user'])->orderBy('TransactionDate', 'desc')->get();
+        $query = Transaction::with(['item', 'user'])->orderBy('TransactionDate', 'desc');
+        
+        $perPage = $request->get('per_page', 15);
+        $transactions = $query->paginate($perPage);
+        
         return view('transactions.index', compact('transactions'));
     }
 
-    // عرض صفحة إضافة حركة جديدة
     public function create()
     {
         $items = Item::all();
@@ -28,7 +31,6 @@ class TransactionController extends Controller
         return view('transactions.create', compact('items', 'users'));
     }
 
-    // حفظ حركة جديدة وتحديث الكمية
     public function store(Request $request)
     {
         $request->validate([
@@ -38,8 +40,13 @@ class TransactionController extends Controller
             'UserID' => 'required|exists:users,UserID',
         ]);
 
-        // إضافة الحركة
-        $transaction = Transaction::create([
+        $item = Item::findOrFail($request->ItemID);
+
+        if ($request->TransactionType == 'OUT' && $item->Quantity < $request->Quantity) {
+            return back()->with('error', 'الكمية المطلوبة غير متوفرة (المتوفرة: ' . $item->Quantity . ')');
+        }
+
+        Transaction::create([
             'ItemID' => $request->ItemID,
             'TransactionType' => $request->TransactionType,
             'Quantity' => $request->Quantity,
@@ -47,14 +54,9 @@ class TransactionController extends Controller
             'UserID' => $request->UserID,
         ]);
 
-        // تحديث كمية المادة
-        $item = Item::find($request->ItemID);
         if ($request->TransactionType == 'IN') {
             $item->Quantity += $request->Quantity;
         } else {
-            if ($item->Quantity < $request->Quantity) {
-                return back()->with('error', 'الكمية المطلوبة غير متوفرة');
-            }
             $item->Quantity -= $request->Quantity;
         }
         $item->save();

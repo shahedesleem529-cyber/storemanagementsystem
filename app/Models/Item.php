@@ -16,7 +16,7 @@ class Item extends Model
         'ItemName', 'Quantity', 'EntryDate', 'ExpiryDate', 'SupplierID', 'StoreID'
     ];
     
-    // العلاقات
+    // ===== العلاقات =====
     public function supplier()
     {
         return $this->belongsTo(Supplier::class, 'SupplierID', 'SupplierID');
@@ -35,5 +35,32 @@ class Item extends Model
     public function requests()
     {
         return $this->hasMany(Request::class, 'ItemID', 'ItemID');
+    }
+    
+    // ===== Accessors =====
+    public function getEntryDateAttribute($value)
+    {
+        return $value ? date('Y-m-d', strtotime($value)) : null;
+    }
+    
+    public function getExpiryDateAttribute($value)
+    {
+        return $value ? date('Y-m-d', strtotime($value)) : null;
+    }
+    
+    // ===== Scopes =====
+    public function scopeLowStock($query, $threshold = 10)
+    {
+        return $query->where('Quantity', '<', $threshold);
+    }
+    
+    public function scopeExpired($query)
+    {
+        return $query->where('ExpiryDate', '<', now());
+    }
+    
+    public function scopeSearch($query, $search)
+    {
+        return $query->where('ItemName', 'like', '%' . $search . '%');
     }
 }

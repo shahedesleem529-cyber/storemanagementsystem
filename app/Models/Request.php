@@ -26,4 +26,33 @@ class Request extends Model
     {
         return $this->belongsTo(User::class, 'UserID', 'UserID');
     }
+    
+    public function getRequestDateAttribute($value)
+    {
+        return $value ? date('Y-m-d H:i', strtotime($value)) : null;
+    }
+    
+    public function getStatusArabicAttribute()
+    {
+        return [
+            'Pending' => 'قيد الانتظار',
+            'Approved' => 'تمت الموافقة',
+            'Rejected' => 'مرفوض'
+        ][$this->Status] ?? $this->Status;
+    }
+    
+    public function scopePending($query)
+    {
+        return $query->where('Status', 'Pending');
+    }
+    
+    public function scopeApproved($query)
+    {
+        return $query->where('Status', 'Approved');
+    }
+    
+    public function scopeRejected($query)
+    {
+        return $query->where('Status', 'Rejected');
+    }
 }

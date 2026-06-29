@@ -16,7 +16,6 @@ class Store extends Model
         'StoreName', 'Location', 'ManagerName', 'ContactInfo'
     ];
     
-    // هذه العلاقة مهمة جداً لـ withCount
     public function items()
     {
         return $this->hasMany(Item::class, 'StoreID', 'StoreID');

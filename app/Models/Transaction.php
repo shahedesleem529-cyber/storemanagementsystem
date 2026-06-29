@@ -25,4 +25,9 @@ class Transaction extends Model
     {
         return $this->belongsTo(User::class, 'UserID', 'UserID');
     }
+    
+    public function getTransactionDateAttribute($value)
+    {
+        return $value ? date('Y-m-d H:i', strtotime($value)) : null;
+    }
 }
