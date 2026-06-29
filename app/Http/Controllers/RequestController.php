@@ -14,10 +14,14 @@ class RequestController extends Controller
         $this->middleware('auth');
     }
 
-    // عرض جميع الطلبات
-    public function index()
+    // عرض جميع الطلبات مع Pagination
+    public function index(HttpRequest $request)
     {
-        $requests = Request::with(['item', 'user'])->orderBy('RequestDate', 'desc')->get();
+        $query = Request::with(['item', 'user'])->orderBy('RequestDate', 'desc');
+        
+        $perPage = $request->get('per_page', 15);
+        $requests = $query->paginate($perPage);
+        
         return view('requests.index', compact('requests'));
     }
 
@@ -52,7 +56,7 @@ class RequestController extends Controller
             ->with('success', 'تم إرسال الطلب بنجاح');
     }
 
-    // ✅ عرض تفاصيل طلب معين (أضف هذه الدالة)
+    // عرض تفاصيل طلب
     public function show($id)
     {
         $request = Request::with(['item', 'user'])->findOrFail($id);
