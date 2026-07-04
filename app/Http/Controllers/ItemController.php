@@ -14,44 +14,39 @@ class ItemController extends Controller
         $this->middleware('auth');
     }
 
-    // عرض جميع المواد مع البحث والتصفية
     public function index(Request $request)
     {
         $query = Item::with(['supplier', 'store']);
         
-        // بحث بالاسم
         if ($request->has('search') && $request->search) {
             $query->where('ItemName', 'like', '%' . $request->search . '%');
         }
         
-        // تصفية حسب المخزن
         if ($request->has('store_id') && $request->store_id) {
             $query->where('StoreID', $request->store_id);
         }
         
-        // تصفية حسب المورد
         if ($request->has('supplier_id') && $request->supplier_id) {
             $query->where('SupplierID', $request->supplier_id);
         }
         
-        // تصفية حسب الكمية المنخفضة
         if ($request->has('low_stock') && $request->low_stock) {
             $query->where('Quantity', '<', 10);
         }
         
-        // ترتيب
         $sort = $request->get('sort', 'ItemID');
         $direction = $request->get('direction', 'asc');
         $query->orderBy($sort, $direction);
         
-        $items = $query->paginate(15);
+        $perPage = $request->get('per_page', 15);
+        $items = $query->paginate($perPage);
+        
         $stores = Store::all();
         $suppliers = Supplier::all();
         
         return view('items.index', compact('items', 'stores', 'suppliers'));
     }
 
-    // عرض صفحة إضافة مادة جديدة
     public function create()
     {
         $suppliers = Supplier::all();
@@ -59,7 +54,6 @@ class ItemController extends Controller
         return view('items.create', compact('suppliers', 'stores'));
     }
 
-    // حفظ مادة جديدة في قاعدة البيانات
     public function store(Request $request)
     {
         $request->validate([
@@ -72,12 +66,9 @@ class ItemController extends Controller
         ]);
 
         Item::create($request->all());
-
-        return redirect()->route('items.index')
-            ->with('success', 'تم إضافة المادة بنجاح');
+        return redirect()->route('items.index')->with('success', 'تم إضافة المادة بنجاح');
     }
 
-    // عرض صفحة تعديل مادة
     public function edit($id)
     {
         $item = Item::findOrFail($id);
@@ -86,7 +77,6 @@ class ItemController extends Controller
         return view('items.edit', compact('item', 'suppliers', 'stores'));
     }
 
-    // تحديث بيانات مادة
     public function update(Request $request, $id)
     {
         $request->validate([
@@ -100,29 +90,22 @@ class ItemController extends Controller
 
         $item = Item::findOrFail($id);
         $item->update($request->all());
-
-        return redirect()->route('items.index')
-            ->with('success', 'تم تحديث المادة بنجاح');
+        return redirect()->route('items.index')->with('success', 'تم تحديث المادة بنجاح');
     }
 
-    // حذف مادة
     public function destroy($id)
     {
         $item = Item::findOrFail($id);
         $item->delete();
-
-        return redirect()->route('items.index')
-            ->with('success', 'تم حذف المادة بنجاح');
+        return redirect()->route('items.index')->with('success', 'تم حذف المادة بنجاح');
     }
 
-    // عرض تفاصيل مادة
     public function show($id)
     {
         $item = Item::with(['supplier', 'store'])->findOrFail($id);
         return view('items.show', compact('item'));
     }
 
-    // البحث المتقدم (إضافة جديدة)
     public function search(Request $request)
     {
         $query = Item::with(['supplier', 'store']);
@@ -131,7 +114,8 @@ class ItemController extends Controller
             $query->where('ItemName', 'like', '%' . $request->q . '%');
         }
         
-        $items = $query->paginate(15);
+        $perPage = $request->get('per_page', 15);
+        $items = $query->paginate($perPage);
         $stores = Store::all();
         $suppliers = Supplier::all();
         

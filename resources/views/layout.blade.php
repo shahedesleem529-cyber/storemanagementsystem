@@ -3,173 +3,110 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'نظام إدارة المخزون')</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-  
-    <!-- تنسيقات مخصصة لتغيير الأزرار إلى اللون الأصفر -->
+    
+    <!-- Bootstrap 5 RTL -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
     <style>
-        /* تغيير جميع الأزرار الزرقاء إلى أصفر */
-        .bg-blue-500 {
-            background-color: #eab308 !important; /* لون أصفر */
-        }
-        .bg-blue-500:hover {
-            background-color: #ca8a04 !important; /* لون أصفر غامق عند المرور */
-        }
-        .bg-blue-600 {
-            background-color: #ca8a04 !important;
-        }
-        .bg-blue-600:hover {
-            background-color: #a16207 !important;
-        }
-        .hover\:bg-blue-600:hover {
-            background-color: #ca8a04 !important;
-        }
-        .hover\:bg-blue-700:hover {
-            background-color: #a16207 !important;
-        }
-        .focus\:border-blue-500:focus {
-            border-color: #eab308 !important;
-        }
-        .focus\:ring-blue-500:focus {
-            ring-color: #eab308 !important;
-        }
-        .text-blue-500 {
-            color: #eab308 !important;
-        }
-        .text-blue-500:hover {
-            color: #ca8a04 !important;
-        }
-        .text-blue-600 {
-            color: #ca8a04 !important;
-        }
-        .text-blue-600:hover {
-            color: #a16207 !important;
-        }
-        .border-blue-500 {
-            border-color: #eab308 !important;
-        }
-        .ring-blue-500 {
-            ring-color: #eab308 !important;
-        }
-        /* تغيير روابط التعديل */
-        a.text-blue-600 {
-            color: #ca8a04 !important;
-        }
-        a.text-blue-600:hover {
-            color: #a16207 !important;
-        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f6f9; }
+        .sidebar { min-height: 100vh; background: #2c3e50; padding: 20px; color: white; }
+        .sidebar a { color: #ccc; text-decoration: none; display: block; padding: 10px; border-radius: 8px; margin-bottom: 5px; }
+        .sidebar a:hover, .sidebar a.active { background: #34495e; color: white; }
+        .sidebar a i { margin-left: 10px; }
+        .navbar-custom { background: white; padding: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .card-custom { background: white; border-radius: 10px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .brand { font-size: 22px; font-weight: bold; }
+        .content { padding: 20px; }
     </style>
 </head>
-<body class="bg-gray-100">
-    <div class="min-h-screen">
-        <!-- Navbar -->
-        <nav class="bg-white shadow-lg">
-            <div class="max-w-7xl mx-auto px-4">
-                <div class="flex justify-between h-16">
-                   <div class="flex items-center">
-    <img src="{{ asset('images/logo.png') }}" 
-         alt="شعار النظام" 
-         class="h-12 w-auto ml-3">
-    <h1 class="text-xl font-bold text-gray-800">نظام إدارة المخزون</h1>
-</div>
-                    <div class="flex items-center space-x-4 space-x-reverse">
-                        <span class="text-gray-600">
-                            @auth
-                                مرحباً، {{ Auth::user()->UserName }}
-                                <span class="text-sm text-blue-600 mr-2">
-                                    ({{ Auth::user()->Role == 'Manager' ? 'مدير' : (Auth::user()->Role == 'Storekeeper' ? 'أمين مخزن' : 'قسم') }})
-                                </span>
-                            @else
-                                مرحباً، زائر
-                            @endauth
-                        </span>
-                    </div>
-                </div>
-            </div>
-        </nav>
-
-        <div class="flex">
+<body>
+    <div class="container-fluid">
+        <div class="row">
             <!-- Sidebar -->
-            <div class="w-64 bg-white shadow-lg min-h-screen">
-                <div class="p-4">
-                    <ul class="space-y-2">
-                        <!-- لوحة التحكم (للجميع) -->
-                        <li><a href="{{ route('dashboard') }}" class="block p-2 hover:bg-gray-100 rounded">📊 لوحة التحكم</a></li>
-
-                        @auth
-                            <!-- المواد: لأمين المخزن والمدير فقط -->
-                            @if(Auth::user()->Role == 'Manager' || Auth::user()->Role == 'Storekeeper')
-                                <li><a href="{{ route('items.index') }}" class="block p-2 hover:bg-gray-100 rounded">📦 المواد</a></li>
-                            @endif
-
-                            <!-- الحركات: لأمين المخزن والمدير فقط -->
-                            @if(Auth::user()->Role == 'Manager' || Auth::user()->Role == 'Storekeeper')
-                                <li><a href="{{ route('transactions.index') }}" class="block p-2 hover:bg-gray-100 rounded">🔄 الحركات</a></li>
-                            @endif
-
-                            <!-- الطلبات: للقسم والمدير فقط -->
-                            @if(Auth::user()->Role == 'Manager' || Auth::user()->Role == 'Department')
-                                <li><a href="{{ route('requests.index') }}" class="block p-2 hover:bg-gray-100 rounded">📝 الطلبات</a></li>
-                            @endif
-
-                            <!-- الموردين: لأمين المخزن والمدير فقط -->
-                            @if(Auth::user()->Role == 'Manager' || Auth::user()->Role == 'Storekeeper')
-                                <li><a href="{{ route('suppliers.index') }}" class="block p-2 hover:bg-gray-100 rounded">🏭 الموردين</a></li>
-                            @endif
-
-                            <!-- المخازن: لأمين المخزن والمدير فقط -->
-                            @if(Auth::user()->Role == 'Manager' || Auth::user()->Role == 'Storekeeper')
-                                <li><a href="{{ route('stores.index') }}" class="block p-2 hover:bg-gray-100 rounded">🏪 المخازن</a></li>
-                            @endif
-
-                            <!-- تسجيل الخروج (للجميع) -->
-                            <li class="border-t pt-2 mt-2">
-                                <form method="POST" action="{{ route('logout') }}">
-                                    @csrf
-                                    <button type="submit" class="block w-full text-right p-2 hover:bg-gray-100 rounded text-red-600">
-                                        🚪 تسجيل خروج
-                                    </button>
-                                </form>
-                            </li>
-                        @endauth
-                    </ul>
-                </div>
+            <div class="col-md-2 sidebar">
+                <img src="{{ asset('images/logo.png') }}" 
+     alt="شعار النظام" 
+     style="width: 35px; height: 35px; border-radius: 50%; margin-left: 10px;">
+                <h4 class="text-center mb-4"> نظام المخزون</h4>
+                <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                    <i class="fas fa-tachometer-alt"></i> لوحة التحكم
+                </a>
+                <a href="{{ route('items.index') }}" class="{{ request()->routeIs('items.*') ? 'active' : '' }}">
+                    <i class="fas fa-box"></i> المواد
+                </a>
+                <a href="{{ route('transactions.index') }}" class="{{ request()->routeIs('transactions.*') ? 'active' : '' }}">
+                    <i class="fas fa-exchange-alt"></i> الحركات
+                </a>
+                <a href="{{ route('requests.index') }}" class="{{ request()->routeIs('requests.*') ? 'active' : '' }}">
+                    <i class="fas fa-clipboard-list"></i> الطلبات
+                </a>
+                <a href="{{ route('suppliers.index') }}" class="{{ request()->routeIs('suppliers.*') ? 'active' : '' }}">
+                    <i class="fas fa-truck"></i> الموردين
+                </a>
+                <a href="{{ route('stores.index') }}" class="{{ request()->routeIs('stores.*') ? 'active' : '' }}">
+                    <i class="fas fa-warehouse"></i> المخازن
+                </a>
+                @auth
+                    @if(Auth::user()->Role == 'Manager')
+                        <a href="{{ route('reports.index') }}" class="{{ request()->routeIs('reports.*') ? 'active' : '' }}">
+                            <i class="fas fa-chart-bar"></i> التقارير
+                        </a>
+                    @endif
+                @endauth
+                <hr>
+                <a href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                    <i class="fas fa-sign-out-alt"></i> تسجيل خروج
+                </a>
+                <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display:none;">@csrf</form>
             </div>
 
             <!-- Main Content -->
-            <div class="flex-1">
-                <div class="py-6">
-                    <div class="max-w-7xl mx-auto px-4">
-                        <!-- عرض رسائل النجاح والخطأ -->
-                        @if(session('success'))
-                            <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
-                                {{ session('success') }}
-                            </div>
-                        @endif
-
-                        @if(session('error'))
-                            <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
-                                {{ session('error') }}
-                            </div>
-                        @endif
-
-                        <!-- المحتوى الرئيسي -->
-                        @yield('content')
-                    </div>
+            <div class="col-md-10">
+                <!-- Navbar -->
+                <div class="navbar-custom d-flex justify-content-between align-items-center">
+                    <span><strong>@yield('header', 'لوحة التحكم')</strong></span>
+                   <span>
+    <i class="fas fa-user me-2"></i>
+    @auth 
+        مرحباً، {{ Auth::user()->UserName }}
+        <span class="badge bg-info ms-2">
+            @if(Auth::user()->Role == 'Manager')
+                مدير
+            @elseif(Auth::user()->Role == 'Storekeeper')
+                أمين مخزن
+            @elseif(Auth::user()->Role == 'Department')
+                قسم
+            @else
+                {{ Auth::user()->Role }}
+            @endif
+        </span>
+    @else 
+        زائر 
+    @endauth
+</span>
                 </div>
-                     <!-- Footer -->
-<footer class="bg-white shadow-lg mt-8 border-t">
-    <div class="max-w-7xl mx-auto px-4 py-3">
-        <div class="text-center text-gray-500 text-sm">
-            © {{ date('Y') }} نظام إدارة المخزون - جميع الحقوق محفوظة
-        </div>
-    </div>
-</footer>
 
+                <!-- Content -->
+                <div class="content">
+                    @if(session('success'))
+                        <div class="alert alert-success">{{ session('success') }}</div>
+                    @endif
+                    @if(session('error'))
+                        <div class="alert alert-danger">{{ session('error') }}</div>
+                    @endif
+                    @yield('content')
                 </div>
+
+                <!-- Footer -->
+                <footer class="text-center text-muted py-3">
+                    جميع الحقوق محفوظة &copy; {{ date('Y') }}
+                </footer>
             </div>
         </div>
     </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

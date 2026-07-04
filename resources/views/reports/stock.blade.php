@@ -1,63 +1,74 @@
 @extends('layout')
 
 @section('title', 'تقرير المخزون')
+@section('header', 'تقرير المخزون')
 
 @section('content')
-<div class="bg-white rounded-lg shadow p-6">
-    <div class="flex justify-between items-center mb-6">
-        <h2 class="text-2xl font-bold">📦 تقرير المخزون</h2>
-        <a href="{{ route('reports.index') }}" 
-           class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded">
-            رجوع
+<div class="card-custom">
+    <div class="d-flex justify-content-between mb-3">
+        <h5>تقرير المخزون الحالي</h5>
+        <a href="{{ route('reports.index') }}" class="btn btn-secondary btn-sm">
+            <i class="fas fa-arrow-right"></i> رجوع
         </a>
     </div>
-    
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-        <div class="border rounded-lg p-4 bg-blue-50">
-            <p class="text-gray-600">إجمالي المواد</p>
-            <p class="text-2xl font-bold text-blue-600">{{ $totalItems }}</p>
+
+    <!-- بطاقات الإحصائيات -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card-custom text-center bg-info text-white">
+                <h3>{{ $totalItems }}</h3>
+                <p>إجمالي المواد</p>
+            </div>
         </div>
-        <div class="border rounded-lg p-4 bg-green-50">
-            <p class="text-gray-600">إجمالي الكمية</p>
-            <p class="text-2xl font-bold text-green-600">{{ $totalQuantity }}</p>
+        <div class="col-md-4">
+            <div class="card-custom text-center bg-success text-white">
+                <h3>{{ $totalQuantity }}</h3>
+                <p>إجمالي الكمية</p>
+            </div>
         </div>
-        <div class="border rounded-lg p-4 bg-red-50">
-            <p class="text-gray-600">مواد منخفضة (أقل من 10)</p>
-            <p class="text-2xl font-bold text-red-600">{{ $lowStock }}</p>
+        <div class="col-md-4">
+            <div class="card-custom text-center bg-danger text-white">
+                <h3>{{ $lowStock }}</h3>
+                <p>مواد منخفضة (أقل من 10)</p>
+            </div>
         </div>
     </div>
-    
-    <div class="overflow-x-auto">
-        <table class="w-full">
-            <thead>
-                <tr class="bg-gray-100">
-                    <th class="px-4 py-2 text-right">اسم المادة</th>
-                    <th class="px-4 py-2 text-right">الكمية</th>
-                    <th class="px-4 py-2 text-right">المخزن</th>
-                    <th class="px-4 py-2 text-right">الحالة</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse($items as $item)
-                <tr class="border-t">
-                    <td class="px-4 py-2">{{ $item->ItemName }}</td>
-                    <td class="px-4 py-2">{{ $item->Quantity }}</td>
-                    <td class="px-4 py-2">{{ $item->store->StoreName ?? '-' }}</td>
-                    <td class="px-4 py-2">
-                        @if($item->Quantity < 10)
-                            <span class="px-2 py-1 rounded text-white bg-red-500">⚠️ منخفض</span>
-                        @else
-                            <span class="px-2 py-1 rounded text-white bg-green-500">✅ متوفر</span>
-                        @endif
-                    </td>
-                </tr>
-                @empty
-                <tr>
-                    <td colspan="4" class="px-4 py-8 text-center text-gray-500">لا توجد مواد</td>
-                </tr>
-                @endforelse
-            </tbody>
-        </table>
+
+    <!-- جدول المواد -->
+    <table class="table table-bordered table-hover">
+        <thead>
+            <tr>
+                <th>اسم المادة</th>
+                <th>الكمية</th>
+                <th>المخزن</th>
+                <th>الحالة</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse($items as $item)
+            <tr>
+                <td>{{ $item->ItemName }}</td>
+                <td>{{ $item->Quantity }}</td>
+                <td>{{ $item->store->StoreName ?? '-' }}</td>
+                <td>
+                    @if($item->Quantity < 10)
+                        <span class="badge bg-danger">⚠️ منخفض</span>
+                    @else
+                        <span class="badge bg-success">✅ متوفر</span>
+                    @endif
+                </td>
+            </tr>
+            @empty
+            <tr>
+                <td colspan="4" class="text-center">لا توجد مواد</td>
+            </tr>
+            @endforelse
+        </tbody>
+    </table>
+
+    <!-- Pagination -->
+    <div class="mt-3">
+        {{ $items->appends(request()->query())->links() }}
     </div>
 </div>
 @endsection

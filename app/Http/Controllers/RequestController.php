@@ -14,7 +14,6 @@ class RequestController extends Controller
         $this->middleware('auth');
     }
 
-    // عرض جميع الطلبات مع Pagination
     public function index(HttpRequest $request)
     {
         $query = Request::with(['item', 'user'])->orderBy('RequestDate', 'desc');
@@ -25,7 +24,6 @@ class RequestController extends Controller
         return view('requests.index', compact('requests'));
     }
 
-    // عرض صفحة إضافة طلب جديد
     public function create()
     {
         $items = Item::all();
@@ -33,7 +31,6 @@ class RequestController extends Controller
         return view('requests.create', compact('items', 'users'));
     }
 
-    // حفظ طلب جديد
     public function store(HttpRequest $httpRequest)
     {
         $httpRequest->validate([
@@ -52,18 +49,15 @@ class RequestController extends Controller
             'UserID' => $httpRequest->UserID,
         ]);
 
-        return redirect()->route('requests.index')
-            ->with('success', 'تم إرسال الطلب بنجاح');
+        return redirect()->route('requests.index')->with('success', 'تم إرسال الطلب بنجاح');
     }
 
-    // عرض تفاصيل طلب
     public function show($id)
     {
         $request = Request::with(['item', 'user'])->findOrFail($id);
         return view('requests.show', compact('request'));
     }
 
-    // الموافقة على طلب
     public function approve($id)
     {
         $request = Request::findOrFail($id);
@@ -77,17 +71,14 @@ class RequestController extends Controller
         $item->Quantity -= $request->RequestedQuantity;
         $item->save();
         
-        return redirect()->route('requests.index')
-            ->with('success', 'تم الموافقة على الطلب وخصم الكمية من المخزن');
+        return redirect()->route('requests.index')->with('success', 'تم الموافقة على الطلب وخصم الكمية من المخزن');
     }
 
-    // رفض طلب
     public function reject($id)
     {
         $request = Request::findOrFail($id);
         $request->update(['Status' => 'Rejected']);
         
-        return redirect()->route('requests.index')
-            ->with('success', 'تم رفض الطلب');
+        return redirect()->route('requests.index')->with('success', 'تم رفض الطلب');
     }
 }

@@ -1,53 +1,54 @@
 @extends('layout')
 
 @section('title', 'الحركات')
+@section('header', 'سجل الحركات')
 
 @section('content')
-<div class="bg-white rounded-lg shadow">
-    <div class="p-6">
-        <div class="flex justify-between items-center mb-6">
-            <h2 class="text-2xl font-bold">سجل الحركات</h2>
-            <a href="{{ route('transactions.create') }}" 
-               class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded">
-                + تسجيل حركة جديدة
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">جميع الحركات</h3>
+        <div class="card-tools">
+            <a href="{{ route('transactions.create') }}" class="btn btn-primary btn-sm">
+                <i class="fas fa-plus"></i> تسجيل حركة جديدة
             </a>
         </div>
-
-        <div class="overflow-x-auto">
-            <table class="w-full">
-                <thead>
-                    <tr class="bg-gray-100">
-                        <th class="px-4 py-2 text-right">#</th>
-                        <th class="px-4 py-2 text-right">المادة</th>
-                        <th class="px-4 py-2 text-right">نوع الحركة</th>
-                        <th class="px-4 py-2 text-right">الكمية</th>
-                        <th class="px-4 py-2 text-right">التاريخ</th>
-                        <th class="px-4 py-2 text-right">المستخدم</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($transactions as $transaction)
-                    <tr class="border-t">
-                        <td class="px-4 py-2">{{ $transaction->TransactionID }}</td>
-                        <td class="px-4 py-2">{{ $transaction->item->ItemName ?? '-' }}</td>
-                        <td class="px-4 py-2">
-                            <span class="px-2 py-1 rounded text-white {{ $transaction->TransactionType == 'IN' ? 'bg-green-500' : 'bg-red-500' }}">
-                                {{ $transaction->TransactionType == 'IN' ? 'دخول' : 'خروج' }}
-                            </span>
-                        </td>
-                        <td class="px-4 py-2">{{ $transaction->Quantity }}</td>
-                        <td class="px-4 py-2">{{ $transaction->TransactionDate }}</td>
-                        <td class="px-4 py-2">{{ $transaction->user->UserName ?? '-' }}</td>
-                    </tr>
-                    @empty
-                    <tr>
-                        <td colspan="6" class="px-4 py-8 text-center text-gray-500">
-                            لا توجد حركات مسجلة
-                        </td>
-                    </tr>
-                    @endforelse
-                </tbody>
-            </table>
+    </div>
+    <div class="card-body">
+        <table class="table table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>المادة</th>
+                    <th>النوع</th>
+                    <th>الكمية</th>
+                    <th>التاريخ</th>
+                    <th>المستخدم</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($transactions as $transaction)
+                <tr>
+                    <td>{{ $transaction->TransactionID }}</td>
+                    <td>{{ $transaction->item->ItemName ?? '-' }}</td>
+                    <td>
+                        <span class="badge {{ $transaction->TransactionType == 'IN' ? 'badge-success' : 'badge-danger' }}">
+                            {{ $transaction->TransactionType == 'IN' ? 'دخول' : 'خروج' }}
+                        </span>
+                    </td>
+                    <td>{{ $transaction->Quantity }}</td>
+                    <td>{{ $transaction->TransactionDate }}</td>
+                    <td>{{ $transaction->user->UserName ?? '-' }}</td>
+                </tr>
+                @empty
+                <tr>
+                    <td colspan="6" class="text-center">لا توجد حركات مسجلة</td>
+                </tr>
+                @endforelse
+            </tbody>
+        </table>
+        
+        <div class="mt-3">
+            {{ $transactions->appends(request()->query())->links() }}
         </div>
     </div>
 </div>

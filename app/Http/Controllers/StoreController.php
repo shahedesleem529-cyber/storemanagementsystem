@@ -13,9 +13,10 @@ class StoreController extends Controller
         $this->middleware('auth');
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $stores = Store::withCount('items')->get();
+        $perPage = $request->get('per_page', 15);
+        $stores = Store::withCount('items')->paginate($perPage);
         return view('stores.index', compact('stores'));
     }
 
@@ -37,17 +38,14 @@ class StoreController extends Controller
         return redirect()->route('stores.index')->with('success', 'تم إضافة المخزن بنجاح');
     }
 
- public function show($id)
-{
-    $store = Store::findOrFail($id);
-    
-    // جلب المواد المرتبطة بالمخزن
-    $items = Item::where('StoreID', $id)->get();
-    $itemsCount = $items->count();
-    $totalQuantity = $items->sum('Quantity');
-    
-    return view('stores.show', compact('store', 'items', 'itemsCount', 'totalQuantity'));
-}
+    public function show($id)
+    {
+        $store = Store::with('items.supplier')->findOrFail($id);
+        $itemsCount = $store->items->count();
+        $totalQuantity = $store->items->sum('Quantity');
+        return view('stores.show', compact('store', 'itemsCount', 'totalQuantity'));
+    }
+
     public function edit($id)
     {
         $store = Store::findOrFail($id);

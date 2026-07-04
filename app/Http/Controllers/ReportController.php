@@ -21,10 +21,12 @@ class ReportController extends Controller
         return view('reports.index');
     }
 
-    // تقرير المخزون
-    public function stock()
+    // تقرير المخزون مع Pagination
+    public function stock(Request $request)
     {
-        $items = Item::with('store')->get();
+        $perPage = $request->get('per_page', 15);
+        $items = Item::with('store')->paginate($perPage);
+        
         $totalItems = Item::count();
         $totalQuantity = Item::sum('Quantity');
         $lowStock = Item::where('Quantity', '<', 10)->count();
@@ -32,10 +34,14 @@ class ReportController extends Controller
         return view('reports.stock', compact('items', 'totalItems', 'totalQuantity', 'lowStock'));
     }
 
-    // تقرير الحركات
-    public function transactions()
+    // تقرير الحركات مع Pagination
+    public function transactions(Request $request)
     {
-        $transactions = Transaction::with(['item', 'user'])->orderBy('TransactionDate', 'desc')->get();
+        $perPage = $request->get('per_page', 15);
+        $transactions = Transaction::with(['item', 'user'])
+            ->orderBy('TransactionDate', 'desc')
+            ->paginate($perPage);
+        
         return view('reports.transactions', compact('transactions'));
     }
 }

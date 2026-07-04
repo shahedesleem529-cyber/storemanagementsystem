@@ -11,9 +11,11 @@ class SupplierController extends Controller
     {
         $this->middleware('auth');
     }
-    public function index()
+
+    public function index(Request $request)
     {
-        $suppliers = Supplier::all();
+        $perPage = $request->get('per_page', 15);
+        $suppliers = Supplier::paginate($perPage);
         return view('suppliers.index', compact('suppliers'));
     }
 

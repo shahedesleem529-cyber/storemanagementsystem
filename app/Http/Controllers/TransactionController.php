@@ -61,7 +61,6 @@ class TransactionController extends Controller
         }
         $item->save();
 
-        return redirect()->route('transactions.index')
-            ->with('success', 'تم تسجيل الحركة بنجاح');
+        return redirect()->route('transactions.index')->with('success', 'تم تسجيل الحركة بنجاح');
     }
 }

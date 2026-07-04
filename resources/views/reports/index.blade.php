@@ -1,25 +1,34 @@
 @extends('layout')
 
 @section('title', 'التقارير')
+@section('header', 'التقارير')
 
 @section('content')
-<div class="bg-white rounded-lg shadow p-6">
-    <h2 class="text-2xl font-bold mb-6">📊 التقارير</h2>
+<div class="row">
+    <div class="col-md-6">
+        <div class="card-custom">
+            <div class="card-body text-center">
+                <i class="fas fa-box fa-3x text-primary mb-3"></i>
+                <h5 class="card-title">تقرير المخزون</h5>
+                <p class="card-text">عرض حالة المخزون الحالية</p>
+                <a href="{{ route('reports.stock') }}" class="btn btn-primary">
+                    عرض التقرير <i class="fas fa-arrow-left"></i>
+                </a>
+            </div>
+        </div>
+    </div>
     
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <a href="{{ route('reports.stock') }}" 
-           class="border rounded-lg p-6 hover:shadow-lg transition text-center">
-            <div class="text-4xl mb-3">📦</div>
-            <h3 class="text-lg font-bold">تقرير المخزون</h3>
-            <p class="text-gray-600 text-sm">عرض حالة المخزون الحالية</p>
-        </a>
-        
-        <a href="{{ route('reports.transactions') }}" 
-           class="border rounded-lg p-6 hover:shadow-lg transition text-center">
-            <div class="text-4xl mb-3">🔄</div>
-            <h3 class="text-lg font-bold">تقرير الحركات</h3>
-            <p class="text-gray-600 text-sm">عرض سجل الحركات</p>
-        </a>
+    <div class="col-md-6">
+        <div class="card-custom">
+            <div class="card-body text-center">
+                <i class="fas fa-exchange-alt fa-3x text-success mb-3"></i>
+                <h5 class="card-title">تقرير الحركات</h5>
+                <p class="card-text">عرض سجل الحركات</p>
+                <a href="{{ route('reports.transactions') }}" class="btn btn-success">
+                    عرض التقرير <i class="fas fa-arrow-left"></i>
+                </a>
+            </div>
+        </div>
     </div>
 </div>
 @endsection

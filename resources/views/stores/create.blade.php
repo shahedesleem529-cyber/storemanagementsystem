@@ -1,69 +1,62 @@
 @extends('layout')
 
 @section('title', 'إضافة مخزن جديد')
+@section('header', 'إضافة مخزن جديد')
 
 @section('content')
-<div class="bg-white rounded-lg shadow">
-    <div class="p-6">
-        <div class="flex justify-between items-center mb-6">
-            <h2 class="text-2xl font-bold">➕ إضافة مخزن جديد</h2>
-            <a href="{{ route('stores.index') }}" 
-               class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded">
-                رجوع
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">إضافة مخزن جديد</h3>
+        <div class="card-tools">
+            <a href="{{ route('stores.index') }}" class="btn btn-secondary btn-sm">
+                <i class="fas fa-arrow-right"></i> رجوع
             </a>
         </div>
-
+    </div>
+    <div class="card-body">
         <form action="{{ route('stores.store') }}" method="POST">
             @csrf
             
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <!-- اسم المخزن -->
-                <div>
-                    <label class="block text-gray-700 mb-2">اسم المخزن <span class="text-red-500">*</span></label>
-                    <input type="text" 
-                           name="StoreName" 
-                           value="{{ old('StoreName') }}"
-                           class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500 @error('StoreName') border-red-500 @enderror"
-                           required>
-                    @error('StoreName')
-                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
-                    @enderror
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>اسم المخزن <span class="text-danger">*</span></label>
+                        <input type="text" name="StoreName" value="{{ old('StoreName') }}" 
+                               class="form-control @error('StoreName') is-invalid @enderror" required>
+                        @error('StoreName')
+                            <span class="invalid-feedback">{{ $message }}</span>
+                        @enderror
+                    </div>
                 </div>
 
-                <!-- الموقع -->
-                <div>
-                    <label class="block text-gray-700 mb-2">الموقع</label>
-                    <input type="text" 
-                           name="Location" 
-                           value="{{ old('Location') }}"
-                           class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>الموقع</label>
+                        <input type="text" name="Location" value="{{ old('Location') }}" 
+                               class="form-control">
+                    </div>
                 </div>
 
-                <!-- اسم المدير -->
-                <div>
-                    <label class="block text-gray-700 mb-2">اسم المدير</label>
-                    <input type="text" 
-                           name="ManagerName" 
-                           value="{{ old('ManagerName') }}"
-                           class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>اسم المدير</label>
+                        <input type="text" name="ManagerName" value="{{ old('ManagerName') }}" 
+                               class="form-control">
+                    </div>
                 </div>
 
-                <!-- معلومات الاتصال -->
-                <div>
-                    <label class="block text-gray-700 mb-2">معلومات الاتصال</label>
-                    <input type="text" 
-                           name="ContactInfo" 
-                           value="{{ old('ContactInfo') }}"
-                           class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>معلومات الاتصال</label>
+                        <input type="text" name="ContactInfo" value="{{ old('ContactInfo') }}" 
+                               class="form-control">
+                    </div>
                 </div>
             </div>
 
-            <div class="mt-6">
-                <button type="submit" 
-                        class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded">
-                    حفظ المخزن
-                </button>
-            </div>
+            <button type="submit" class="btn btn-success">
+                <i class="fas fa-save"></i> حفظ المخزن
+            </button>
         </form>
     </div>
 </div>
