@@ -9,7 +9,7 @@
         <h3 class="card-title">جميع الحركات</h3>
         <div class="card-tools">
             <a href="{{ route('transactions.create') }}" class="btn btn-primary btn-sm">
-                <i class="fas fa-plus"></i> تسجيل حركة جديدة
+                <i class="bi bi-plus"></i> تسجيل حركة جديدة
             </a>
         </div>
     </div>
@@ -31,7 +31,7 @@
                     <td>{{ $transaction->TransactionID }}</td>
                     <td>{{ $transaction->item->ItemName ?? '-' }}</td>
                     <td>
-                        <span class="badge {{ $transaction->TransactionType == 'IN' ? 'badge-success' : 'badge-danger' }}">
+                        <span class="badge {{ $transaction->TransactionType == 'IN' ? 'bg-success' : 'bg-danger' }}">
                             {{ $transaction->TransactionType == 'IN' ? 'دخول' : 'خروج' }}
                         </span>
                     </td>

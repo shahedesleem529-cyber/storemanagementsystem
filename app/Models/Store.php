@@ -16,6 +16,10 @@ class Store extends Model
         'StoreName', 'Location', 'ManagerName', 'ContactInfo'
     ];
     
+    protected $casts = [
+        'StoreID' => 'integer',
+    ];
+    
     public function items()
     {
         return $this->hasMany(Item::class, 'StoreID', 'StoreID');

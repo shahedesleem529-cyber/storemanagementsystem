@@ -1,52 +1,37 @@
 @extends('layout')
 
 @section('title', 'تفاصيل المادة')
+@section('header', 'تفاصيل المادة: ' . $item->ItemName)
 
 @section('content')
-<div class="bg-white rounded-lg shadow">
-    <div class="p-6">
-        <div class="flex justify-between items-center mb-6">
-            <h2 class="text-2xl font-bold">📦 تفاصيل المادة: {{ $item->ItemName }}</h2>
-            <div class="space-x-2 space-x-reverse">
-                <a href="{{ route('items.edit', $item->ItemID) }}" 
-                   class="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded">
-                    تعديل
-                </a>
-                <a href="{{ route('items.index') }}" 
-                   class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded">
-                    رجوع
-                </a>
-            </div>
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">تفاصيل المادة</h3>
+        <div class="card-tools">
+            <a href="{{ route('items.index') }}" class="btn btn-secondary btn-sm">
+                <i class="bi bi-arrow-right"></i> رجوع
+            </a>
         </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <div class="border rounded-lg p-4 bg-gray-50">
-                <p class="text-gray-600 text-sm">اسم المادة</p>
-                <p class="font-bold text-lg">{{ $item->ItemName }}</p>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <strong>اسم المادة:</strong> {{ $item->ItemName }}
             </div>
-            <div class="border rounded-lg p-4 bg-gray-50">
-                <p class="text-gray-600 text-sm">الكمية</p>
-                <p class="font-bold text-lg">
-                    <span class="px-2 py-1 rounded text-white {{ $item->Quantity < 10 ? 'bg-red-500' : 'bg-green-500' }}">
-                        {{ $item->Quantity }}
-                    </span>
-                </p>
+            <div class="col-md-6">
+                <strong>الكمية:</strong> {{ $item->Quantity }}
             </div>
-            <div class="border rounded-lg p-4 bg-gray-50">
-                <p class="text-gray-600 text-sm">تاريخ الإضافة</p>
-                <p class="font-bold">{{ $item->EntryDate ?? '-' }}</p>
+            <div class="col-md-6">
+                <strong>تاريخ الإضافة:</strong> {{ $item->EntryDate ?? '-' }}
             </div>
-            <div class="border rounded-lg p-4 bg-gray-50">
-                <p class="text-gray-600 text-sm">تاريخ الصلاحية</p>
-                <p class="font-bold">{{ $item->ExpiryDate ?? '-' }}</p>
+            <div class="col-md-6">
+                <strong>تاريخ الصلاحية:</strong> {{ $item->ExpiryDate ?? '-' }}
             </div>
-            <div class="border rounded-lg p-4 bg-gray-50">
-                <p class="text-gray-600 text-sm">المورد</p>
-                <p class="font-bold">{{ $item->supplier->SupplierName ?? '-' }}</p>
+            <div class="col-md-6">
+                <strong>المورد:</strong> {{ $item->supplier->SupplierName ?? '-' }}
             </div>
-            <div class="border rounded-lg p-4 bg-gray-50">
-                <p class="text-gray-600 text-sm">المخزن</p>
-                <p class="font-bold">{{ $item->store->StoreName ?? '-' }}</p>
+            <div class="col-md-6">
+                <strong>المخزن:</strong> {{ $item->store->StoreName ?? '-' }}
             </div>
         </div>
     </div>

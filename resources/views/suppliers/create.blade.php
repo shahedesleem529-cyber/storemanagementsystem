@@ -1,30 +1,43 @@
 @extends('layout')
 
 @section('title', 'إضافة مورد')
+@section('header', 'إضافة مورد جديد')
 
 @section('content')
-<div class="bg-white rounded-lg shadow">
-    <div class="p-6">
-        <div class="flex justify-between items-center mb-6">
-            <h2 class="text-2xl font-bold">إضافة مورد جديد</h2>
-            <a href="{{ route('suppliers.index') }}" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded">رجوع</a>
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">إضافة مورد جديد</h3>
+        <div class="card-tools">
+            <a href="{{ route('suppliers.index') }}" class="btn btn-secondary btn-sm">
+                <i class="bi bi-arrow-right"></i> رجوع
+            </a>
         </div>
-
+    </div>
+    <div class="card-body">
         <form action="{{ route('suppliers.store') }}" method="POST">
             @csrf
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                    <label class="block text-gray-700 mb-2">اسم المورد <span class="text-red-500">*</span></label>
-                    <input type="text" name="SupplierName" value="{{ old('SupplierName') }}" class="w-full border rounded-lg px-3 py-2" required>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>اسم المورد <span class="text-danger">*</span></label>
+                        <input type="text" name="SupplierName" value="{{ old('SupplierName') }}" 
+                               class="form-control" required>
+                    </div>
                 </div>
-                <div>
-                    <label class="block text-gray-700 mb-2">معلومات الاتصال</label>
-                    <input type="text" name="ContactInfo" value="{{ old('ContactInfo') }}" class="w-full border rounded-lg px-3 py-2">
+                
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>معلومات الاتصال</label>
+                        <input type="text" name="ContactInfo" value="{{ old('ContactInfo') }}" 
+                               class="form-control">
+                    </div>
                 </div>
             </div>
-            <div class="mt-6">
-                <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded">حفظ</button>
-            </div>
+            
+            <button type="submit" class="btn btn-success">
+                <i class="bi bi-save"></i> حفظ
+            </button>
         </form>
     </div>
 </div>

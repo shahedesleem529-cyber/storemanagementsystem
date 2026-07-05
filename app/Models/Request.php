@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Carbon\Carbon;
 
 class Request extends Model
 {
@@ -14,7 +15,16 @@ class Request extends Model
     public $timestamps = false;
     
     protected $fillable = [
-        'DepartmentName', 'ItemID', 'RequestedQuantity', 'Status', 'RequestDate', 'UserID'
+        'DepartmentName', 'ItemID', 'RequestedQuantity', 
+        'Status', 'RequestDate', 'UserID'
+    ];
+    
+    protected $casts = [
+        'RequestID' => 'integer',
+        'ItemID' => 'integer',
+        'RequestedQuantity' => 'integer',
+        'RequestDate' => 'datetime',
+        'UserID' => 'integer',
     ];
     
     public function item()
@@ -29,7 +39,7 @@ class Request extends Model
     
     public function getRequestDateAttribute($value)
     {
-        return $value ? date('Y-m-d H:i', strtotime($value)) : null;
+        return $value ? Carbon::parse($value)->format('Y-m-d H:i') : null;
     }
     
     public function getStatusArabicAttribute()

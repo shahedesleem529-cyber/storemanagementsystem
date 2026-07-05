@@ -1,77 +1,71 @@
 @extends('layout')
 
 @section('title', 'طلب جديد')
+@section('header', 'طلب مادة جديدة')
 
 @section('content')
-<div class="bg-white rounded-lg shadow">
-    <div class="p-6">
-        <div class="flex justify-between items-center mb-6">
-            <h2 class="text-2xl font-bold">طلب مادة جديدة</h2>
-            <a href="{{ route('requests.index') }}" 
-               class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded">
-                رجوع
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">طلب مادة جديدة</h3>
+        <div class="card-tools">
+            <a href="{{ route('requests.index') }}" class="btn btn-secondary btn-sm">
+                <i class="bi bi-arrow-right"></i> رجوع
             </a>
         </div>
-
+    </div>
+    <div class="card-body">
         <form action="{{ route('requests.store') }}" method="POST">
             @csrf
             
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <!-- اسم القسم -->
-                <div>
-                    <label class="block text-gray-700 mb-2">اسم القسم <span class="text-red-500">*</span></label>
-                    <input type="text" 
-                           name="DepartmentName" 
-                           value="{{ old('DepartmentName') }}"
-                           class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500"
-                           required>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>اسم القسم <span class="text-danger">*</span></label>
+                        <input type="text" name="DepartmentName" value="{{ old('DepartmentName') }}" 
+                               class="form-control" required>
+                    </div>
                 </div>
-
-                <!-- المادة -->
-                <div>
-                    <label class="block text-gray-700 mb-2">المادة <span class="text-red-500">*</span></label>
-                    <select name="ItemID" 
-                            class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500"
-                            required>
-                        <option value="">اختر المادة</option>
-                        @foreach($items as $item)
-                            <option value="{{ $item->ItemID }}">
-                                {{ $item->ItemName }} (الكمية المتوفرة: {{ $item->Quantity }})
-                            </option>
-                        @endforeach
-                    </select>
+                
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>المادة <span class="text-danger">*</span></label>
+                        <select name="ItemID" class="form-control" required>
+                            <option value="">اختر المادة</option>
+                            @foreach($items as $item)
+                                <option value="{{ $item->ItemID }}" {{ old('ItemID') == $item->ItemID ? 'selected' : '' }}>
+                                    {{ $item->ItemName }} (المتوفرة: {{ $item->Quantity }})
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
                 </div>
-
-                <!-- الكمية المطلوبة -->
-                <div>
-                    <label class="block text-gray-700 mb-2">الكمية المطلوبة <span class="text-red-500">*</span></label>
-                    <input type="number" 
-                           name="RequestedQuantity" 
-                           min="1"
-                           class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500"
-                           required>
+                
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>الكمية المطلوبة <span class="text-danger">*</span></label>
+                        <input type="number" name="RequestedQuantity" value="{{ old('RequestedQuantity') }}" 
+                               class="form-control" required min="1">
+                    </div>
                 </div>
-
-                <!-- المستخدم -->
-                <div>
-                    <label class="block text-gray-700 mb-2">مقدم الطلب <span class="text-red-500">*</span></label>
-                    <select name="UserID" 
-                            class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500"
-                            required>
-                        <option value="">اختر المستخدم</option>
-                        @foreach($users as $user)
-                            <option value="{{ $user->UserID }}">{{ $user->UserName }} ({{ $user->Role }})</option>
-                        @endforeach
-                    </select>
+                
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>مقدم الطلب <span class="text-danger">*</span></label>
+                        <select name="UserID" class="form-control" required>
+                            <option value="">اختر المستخدم</option>
+                            @foreach($users as $user)
+                                <option value="{{ $user->UserID }}" {{ old('UserID') == $user->UserID ? 'selected' : '' }}>
+                                    {{ $user->UserName }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
                 </div>
             </div>
-
-            <div class="mt-6">
-                <button type="submit" 
-                        class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded">
-                    إرسال الطلب
-                </button>
-            </div>
+            
+            <button type="submit" class="btn btn-success">
+                <i class="bi bi-send"></i> إرسال الطلب
+            </button>
         </form>
     </div>
 </div>

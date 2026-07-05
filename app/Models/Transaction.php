@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Carbon\Carbon;
 
 class Transaction extends Model
 {
@@ -14,6 +15,14 @@ class Transaction extends Model
     
     protected $fillable = [
         'ItemID', 'TransactionType', 'Quantity', 'TransactionDate', 'UserID'
+    ];
+    
+    protected $casts = [
+        'TransactionID' => 'integer',
+        'ItemID' => 'integer',
+        'Quantity' => 'integer',
+        'TransactionDate' => 'datetime',
+        'UserID' => 'integer',
     ];
     
     public function item()
@@ -28,6 +37,6 @@ class Transaction extends Model
     
     public function getTransactionDateAttribute($value)
     {
-        return $value ? date('Y-m-d H:i', strtotime($value)) : null;
+        return $value ? Carbon::parse($value)->format('Y-m-d H:i') : null;
     }
 }

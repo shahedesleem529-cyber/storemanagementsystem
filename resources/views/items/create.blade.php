@@ -9,12 +9,12 @@
         <h3 class="card-title">إضافة مادة جديدة</h3>
         <div class="card-tools">
             <a href="{{ route('items.index') }}" class="btn btn-secondary btn-sm">
-                <i class="fas fa-arrow-right"></i> رجوع
+                <i class="bi bi-arrow-right"></i> رجوع
             </a>
         </div>
     </div>
     <div class="card-body">
-        <form action="{{ route('items.store') }}" method="POST">
+        <form action="{{ route('items.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
             
             <div class="row">
@@ -83,10 +83,19 @@
                         </select>
                     </div>
                 </div>
+
+                <!-- ===== حقل رفع الصورة ===== -->
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>صورة المادة</label>
+                        <input type="file" name="image" class="form-control" accept="image/*">
+                        <small class="text-muted">الصيغ المسموحة: jpeg, png, jpg, gif, svg (الحد الأقصى: 2MB)</small>
+                    </div>
+                </div>
             </div>
             
             <button type="submit" class="btn btn-success">
-                <i class="fas fa-save"></i> حفظ
+                <i class="bi bi-save"></i> حفظ
             </button>
         </form>
     </div>

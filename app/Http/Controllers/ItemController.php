@@ -63,10 +63,21 @@ class ItemController extends Controller
             'ExpiryDate' => 'nullable|date|after:EntryDate',
             'SupplierID' => 'nullable|exists:suppliers,SupplierID',
             'StoreID' => 'nullable|exists:stores,StoreID',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ]);
 
-        Item::create($request->all());
-        return redirect()->route('items.index')->with('success', 'تم إضافة المادة بنجاح');
+        $data = $request->all();
+
+        if ($request->hasFile('image')) {
+            $imageName = time() . '.' . $request->image->extension();
+            $request->image->move(public_path('images/items'), $imageName);
+            $data['image'] = 'images/items/' . $imageName;
+        }
+
+        Item::create($data);
+
+        return redirect()->route('items.index')
+            ->with('success', 'تم إضافة المادة بنجاح');
     }
 
     public function edit($id)
@@ -86,18 +97,40 @@ class ItemController extends Controller
             'ExpiryDate' => 'nullable|date|after:EntryDate',
             'SupplierID' => 'nullable|exists:suppliers,SupplierID',
             'StoreID' => 'nullable|exists:stores,StoreID',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ]);
 
         $item = Item::findOrFail($id);
-        $item->update($request->all());
-        return redirect()->route('items.index')->with('success', 'تم تحديث المادة بنجاح');
+        $data = $request->all();
+
+        if ($request->hasFile('image')) {
+            if ($item->image && file_exists(public_path($item->image))) {
+                unlink(public_path($item->image));
+            }
+            
+            $imageName = time() . '.' . $request->image->extension();
+            $request->image->move(public_path('images/items'), $imageName);
+            $data['image'] = 'images/items/' . $imageName;
+        }
+
+        $item->update($data);
+
+        return redirect()->route('items.index')
+            ->with('success', 'تم تحديث المادة بنجاح');
     }
 
     public function destroy($id)
     {
         $item = Item::findOrFail($id);
+        
+        if ($item->image && file_exists(public_path($item->image))) {
+            unlink(public_path($item->image));
+        }
+        
         $item->delete();
-        return redirect()->route('items.index')->with('success', 'تم حذف المادة بنجاح');
+
+        return redirect()->route('items.index')
+            ->with('success', 'تم حذف المادة بنجاح');
     }
 
     public function show($id)

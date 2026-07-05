@@ -4,11 +4,10 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
-    use HasFactory, Notifiable;
+    use HasFactory;
     
     protected $primaryKey = 'UserID';
     public $timestamps = false;
@@ -21,13 +20,10 @@ class User extends Authenticatable
         'LoginInfo', 'remember_token',
     ];
     
-    // إخبار Laravel بأن يستخدم UserName بدلاً من email
-    public function getAuthIdentifierName()
-    {
-        return 'UserName';
-    }
+    protected $casts = [
+        'UserID' => 'integer',
+    ];
     
-    // إخبار Laravel بأن كلمة المرور مخزنة في عمود LoginInfo
     public function getAuthPassword()
     {
         return $this->LoginInfo;

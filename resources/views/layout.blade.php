@@ -10,6 +10,47 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <style>
+    /* ===== ألوان البلدية ===== */
+    :root {
+        --primary-color: #1a5c3a;    /* أخضر غامق */
+        --primary-light: #28a745;    /* أخضر فاتح */
+        --gold-color: #d4af37;       /* ذهبي */
+    }
+    
+    /* الأزرار الرئيسية */
+    .btn-primary {
+        background-color: var(--primary-color) !important;
+        border-color: var(--primary-color) !important;
+    }
+    .btn-primary:hover {
+        background-color: #0f4028 !important;
+        border-color: #0f4028 !important;
+    }
+    
+    /* الأزرار الخضراء (Success) */
+    .btn-success {
+        background-color: var(--gold-color) !important;
+        border-color: var(--gold-color) !important;
+        color: #1a3a5c !important;
+    }
+    .btn-success:hover {
+        background-color: #b8960c !important;
+        border-color: #b8960c !important;
+    }
+    
+    /* روابط التعديل */
+    .btn-warning {
+        background-color: #ffc107 !important;
+        border-color: #ffc107 !important;
+        color: #1a3a5c !important;
+    }
+    
+    /* الأزرار في الصفحات الصغيرة */
+    .btn-sm {
+        font-size: 0.8rem;
+        padding: 0.25rem 0.5rem;
+    }
+
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f6f9; }
         .sidebar { min-height: 100vh; background: #2c3e50; padding: 20px; color: white; }
         .sidebar a { color: #ccc; text-decoration: none; display: block; padding: 10px; border-radius: 8px; margin-bottom: 5px; }

@@ -16,6 +16,10 @@ class Supplier extends Model
         'SupplierName', 'ContactInfo'
     ];
     
+    protected $casts = [
+        'SupplierID' => 'integer',
+    ];
+    
     public function items()
     {
         return $this->hasMany(Item::class, 'SupplierID', 'SupplierID');

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Carbon\Carbon;
 
 class Item extends Model
 {
@@ -13,7 +14,18 @@ class Item extends Model
     public $timestamps = false;
     
     protected $fillable = [
-        'ItemName', 'Quantity', 'EntryDate', 'ExpiryDate', 'SupplierID', 'StoreID'
+        'ItemName', 'Quantity', 'EntryDate', 'ExpiryDate', 
+        'SupplierID', 'StoreID', 'image'
+    ];
+    
+    // ===== Attribute Casting =====
+    protected $casts = [
+        'ItemID' => 'integer',
+        'Quantity' => 'integer',
+        'EntryDate' => 'date:Y-m-d',
+        'ExpiryDate' => 'date:Y-m-d',
+        'SupplierID' => 'integer',
+        'StoreID' => 'integer',
     ];
     
     // ===== العلاقات =====
@@ -37,15 +49,20 @@ class Item extends Model
         return $this->hasMany(Request::class, 'ItemID', 'ItemID');
     }
     
-    // ===== Accessors =====
+    // ===== Accessors & Mutators =====
     public function getEntryDateAttribute($value)
     {
-        return $value ? date('Y-m-d', strtotime($value)) : null;
+        return $value ? Carbon::parse($value)->format('Y-m-d') : null;
     }
     
     public function getExpiryDateAttribute($value)
     {
-        return $value ? date('Y-m-d', strtotime($value)) : null;
+        return $value ? Carbon::parse($value)->format('Y-m-d') : null;
+    }
+    
+    public function getQuantityAttribute($value)
+    {
+        return number_format($value);
     }
     
     // ===== Scopes =====

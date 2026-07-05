@@ -9,12 +9,12 @@
         <h3 class="card-title">تعديل المادة</h3>
         <div class="card-tools">
             <a href="{{ route('items.index') }}" class="btn btn-secondary btn-sm">
-                <i class="fas fa-arrow-right"></i> رجوع
+                <i class="bi bi-arrow-right"></i> رجوع
             </a>
         </div>
     </div>
     <div class="card-body">
-        <form action="{{ route('items.update', $item->ItemID) }}" method="POST">
+        <form action="{{ route('items.update', $item->ItemID) }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PUT')
             
@@ -84,10 +84,24 @@
                         </select>
                     </div>
                 </div>
+
+                <!-- ===== حقل رفع الصورة مع عرض الصورة الحالية ===== -->
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label>صورة المادة</label>
+                        @if($item->image)
+                            <div class="mb-2">
+                                <img src="{{ asset($item->image) }}" alt="صورة المادة" style="width: 100px; height: 100px; object-fit: cover; border-radius: 8px;">
+                            </div>
+                        @endif
+                        <input type="file" name="image" class="form-control" accept="image/*">
+                        <small class="text-muted">اتركها فارغة إذا لم ترد تغيير الصورة</small>
+                    </div>
+                </div>
             </div>
             
             <button type="submit" class="btn btn-success">
-                <i class="fas fa-save"></i> تحديث
+                <i class="bi bi-save"></i> تحديث
             </button>
         </form>
     </div>
